@@ -871,6 +871,21 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-r
 .ofr-pr.sv strong{font-size:14px!important;line-height:1.35}
 .ofr-act .btn{height:auto;min-height:48px;padding:10px 12px;line-height:1.3;white-space:normal;text-align:center}
 body.trader a[href="#register"]{display:none!important}
+
+/* payment transfer box */
+.paybox{margin-top:14px;padding:16px;border-radius:14px;background:#f6efe2;border:1px solid #e8dcc4;display:grid;gap:10px}
+.paybox>b{font-size:15px}
+.paynum{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px}
+.paynum span{font-size:24px;font-weight:800;letter-spacing:.04em!important;font-variant-numeric:tabular-nums}
+.upl{position:relative;display:flex;align-items:center;gap:12px;border:2px dashed #cdb88f;border-radius:12px;padding:12px;background:#fffdf9;cursor:pointer}
+.upl:hover{border-color:var(--ink)}
+.upl input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.upl i{flex:none;width:44px;height:44px;border-radius:10px;background:#efe6d6;display:grid;place-items:center;font-style:normal;font-size:20px}
+.upl img{flex:none;width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.upl span{display:grid;min-width:0}.upl small{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.upl.ok{border-style:solid;border-color:#7fb58f;background:#f1f8f2}
+#confirmOrd:disabled{opacity:.6;cursor:wait}
+.fb{position:relative;min-width:0}
 </style>
 
 <div class="tick" aria-label="Atyab Makkah — Egypt's best wholesale prices — Kings of the Market"><div class="tick-run"><span class="tx">🎄 New Year offers 2027</span><i>✦</i><span class="tx">Happy holidays from Atyab Makkah</span><i>✦</i><span>Khanjar, Nafees, Kaaba, Qasr &amp; Zain oud at 310 instead of 325</span><i>✦</i><span>DANA oils: 20% off every size</span><i>✦</i><span>Atyab Makkah</span><i>✦</i><span>Egypt’s best wholesale prices</span><i>✦</i><span>Kings of the market</span><i>✦</i><span>By the dozen or the carton</span><i>✦</i><span>1,000+ cartons in stock</span><i>✦</i><span>Delivery to every governorate</span><i>✦</i><span>Atyab Makkah</span><i>✦</i><span>Egypt’s best wholesale prices</span><i>✦</i><span>Kings of the market</span><i>✦</i><span>By the dozen or the carton</span><i>✦</i><span>1,000+ cartons in stock</span><i>✦</i><span>Delivery to every governorate</span><i>✦</i><span>Atyab Makkah</span><i>✦</i><span>Egypt’s best wholesale prices</span><i>✦</i><span>Kings of the market</span><i>✦</i><span>By the dozen or the carton</span><i>✦</i><span>1,000+ cartons in stock</span><i>✦</i><span>Delivery to every governorate</span><i>✦</i><span>Atyab Makkah</span><i>✦</i><span>Egypt’s best wholesale prices</span><i>✦</i><span>Kings of the market</span><i>✦</i><span>By the dozen or the carton</span><i>✦</i><span>1,000+ cartons in stock</span><i>✦</i><span>Delivery to every governorate</span><i>✦</i></div></div>
@@ -1355,7 +1370,7 @@ function vOrder(){
   const T=totals(), ck=S.ck;
   if(!T.L.length) return `<div class="wrap page"><div class="two"><div class="panel done"><div class="ic">○</div><h1>Your order is empty</h1><p class="s">Choose a dozen or a carton on any product and add it to your order.</p><a class="btn dark" href="#shop">Browse products</a></div><div class="aside">${walletCard()}</div></div></div>`;
   const outside=ck.method==='delivery'&&ck.gov&&!LOCAL.includes(ck.gov);
-  const pays=ck.method==='pickup'?[['instapay','InstaPay','Transfer before pickup'],['vcash','Vodafone Cash','Transfer before pickup'],['branch','Pay at branch','Cash on collection']]:[['instapay','InstaPay','Transfer before dispatch'],['vcash','Vodafone Cash','Transfer before dispatch']];
+  if(ck.pay==='vcash') ck.pay='wallet'; const pays=ck.method==='pickup'?[['instapay','InstaPay','Transfer to 01154990922'],['wallet','Mobile wallet','Vodafone Cash or any wallet'],['branch','Pay at branch','Cash on collection']]:[['instapay','InstaPay','Transfer to 01154990922'],['wallet','Mobile wallet','Vodafone Cash or any wallet']];
   if(!pays.some(x=>x[0]===ck.pay)) ck.pay=pays[0][0];
   return `<div class="wrap page"><div class="crumb"><a href="#home">Home</a> / Order</div><div class="two"><div style="display:grid;gap:20px;min-width:0">
     <div><h2 style="font-size:clamp(28px,2.6vw,38px)">Your order</h2><p class="hint" style="margin:6px 0 16px">${T.L.length} models · ${T.label} · ${fmt(T.pieces)} pieces</p><div class="lines">
@@ -1367,7 +1382,7 @@ function vOrder(){
       ${ck.method==='delivery'?`<div class="fg" style="margin-top:16px"><div class="f"><label for="ck_gov">Governorate <i>*</i></label><select id="ck_gov"><option value="">Select</option>${GOVS.map(g=>`<option ${g===ck.gov?'selected':''}>${g}</option>`).join('')}</select><span class="err" id="e_gov"></span></div><div class="f"><label for="ck_addr">Full address <i>*</i></label><input id="ck_addr" value="${esc(ck.addr)}" placeholder="Street, area, landmark"><span class="err" id="e_addr"></span></div>
       ${outside?`<div class="f full"><label for="ck_carrier">Courier company <i>*</i></label><input id="ck_carrier" value="${esc(ck.carrier)}" placeholder="The shipping company you use"><span class="hint">Orders to ${esc(ck.gov)} ship with a courier, so please name one.</span><span class="err" id="e_carrier"></span></div>`:ck.gov?`<p class="hint f full" style="margin:0">We deliver directly inside ${esc(ck.gov)}. Delivery cost is confirmed with your order.</p>`:''}</div>`:`<p class="hint" style="margin:14px 0 0">We will send the branch address and your pickup time on WhatsApp.</p><a class="lnk" style="display:inline-flex;gap:6px;align-items:center;margin-top:8px" href="https://maps.app.goo.gl/cn13yzr7hh4kSXUq6" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${LANG==='ar'?'موقع الفرع على الخريطة':'Branch location on the map'}</a>`}
     </div>
-    <div class="panel"><h3>2 · Payment</h3><div class="opts">${pays.map(([v,n,d])=>`<label class="opt ${ck.pay===v?'on':''}"><input type="radio" name="pay" value="${v}" ${ck.pay===v?'checked':''}><b>${n}</b><span>${d}</span></label>`).join('')}</div>${ck.pay!=='branch'?'<p class="hint" style="margin:12px 0 0">Transfer details are sent on WhatsApp once your order is confirmed.</p>':''}</div>
+    <div class="panel"><h3>2 · Payment</h3><div class="opts">${pays.map(([v,n,d])=>`<label class="opt ${ck.pay===v?'on':''}"><input type="radio" name="pay" value="${v}" ${ck.pay===v?'checked':''}><b>${n}</b><span>${d}</span></label>`).join('')}</div>${payBox(T)}</div>
   </div>
   <div class="aside"><div class="panel"><h3>Summary</h3>
     <div class="f"><label for="ck_promo">Promo code</label><div class="promo"><input id="ck_promo" value="${esc(ck.promo)}" placeholder="${myCode()}"><button class="btn dark sm" type="button" id="applyPromo">Apply</button></div><span class="${ck.promoOk?'ok':'err'}" id="e_promo">${ck.promoOk?RULES.promo+'% discount applied':''}</span></div>
@@ -1388,8 +1403,8 @@ function vAccount(){
 function vDone(){
   const lo=S.loyal, o=lo.orders[lo.orders.length-1]; if(!o) return vOrder();
   const gift=lo.orders.length%RULES.gift===0;
-  return `<div class="wrap page"><div class="two"><div class="panel done"><div class="ic">✓</div><h1>Order ${o.no} is ready</h1><p class="s">Thank you, ${esc(S.trader?.shop||'')}. Our team will confirm quantities and ${o.method==='pickup'?'your pickup time':'delivery'} on WhatsApp${o.pay!=='branch'?', with transfer details':''}.</p>
-  ${o.msg?`<div class="wa-send"><b>Last step: send the order on WhatsApp</b><p>We receive your order once you send it on WhatsApp to 01147430111.</p><a class="btn wa" href="${waLink(o.msg)}" target="_blank" rel="noopener">Send the order on WhatsApp</a></div>`:''}<div class="sum"><div><span>Quantity</span><b>${o.label} · ${fmt(o.pieces)} pcs</b></div><div><span>Total</span><b>EGP ${fmt(o.total)}</b></div><div><span>Fulfilment</span><b>${o.method==='pickup'?'Branch pickup':'Delivery'+(o.carrier?' · '+esc(o.carrier):'')}</b></div><div><span>Payment</span><b>${{instapay:'InstaPay',vcash:'Vodafone Cash',branch:'Pay at branch'}[o.pay]}</b></div><div><span>Points earned</span><b>+${fmt(o.earn)}</b></div></div>
+  return `<div class="wrap page"><div class="two"><div class="panel done"><div class="ic">✓</div><h1>${o.failed?'Your order is ready to send':'We received order '+o.no}</h1><p class="s">Thank you, ${esc(S.trader?.shop||'')}. Our team will confirm quantities and ${o.method==='pickup'?'your pickup time':'delivery'} on WhatsApp${o.pay!=='branch'?' once we check your transfer':''}.</p>
+  ${o.msg?`<div class="wa-send">${o.failed?`<b>Last step: send the order and screenshot on WhatsApp</b><p>Sending from the site did not finish, so send them to us on 01147430111.</p>`:`<b>We received your order ✓</b><p>${o.pay==='branch'?'We will confirm on WhatsApp and tell you when it is ready.':'We will check the transfer and confirm on WhatsApp.'} Send us the message too so it reaches us faster.</p>`}<a class="btn wa" href="${waLink(o.msg)}" target="_blank" rel="noopener">Send the order on WhatsApp</a></div>`:''}<div class="sum"><div><span>Quantity</span><b>${o.label} · ${fmt(o.pieces)} pcs</b></div><div><span>Total</span><b>EGP ${fmt(o.total)}</b></div><div><span>Fulfilment</span><b>${o.method==='pickup'?'Branch pickup':'Delivery'+(o.carrier?' · '+esc(o.carrier):'')}</b></div><div><span>Payment</span><b>${{instapay:'InstaPay',vcash:'Mobile wallet',wallet:'Mobile wallet',branch:'Pay at branch'}[o.pay]}</b></div><div><span>Points earned</span><b>+${fmt(o.earn)}</b></div></div>
   ${gift?`<div class="earn" style="margin-bottom:16px">You have completed ${RULES.gift} orders, so a free carton is on us. We will call you to choose it.</div>`:''}
   <div class="btns" style="justify-content:center"><a class="btn dark" href="#account">View points</a><a class="btn line" href="#shop">Keep shopping</a></div></div><div class="aside">${walletCard()}</div></div></div>`;
 }
@@ -1484,10 +1499,34 @@ function orderMsg(T,no){ const tr=S.trader||{}, ck=S.ck, KG={1000:'كيلو',500
     else if(l.bk){ n=l.p.en; q=`${l.q} ${l.unit==='dozen'?pl(l.q,'دستة','دست'):l.unit==='pc'?'ستاند':pl(l.q,'قطعة','قطع')}`; m=l.money; }
     else { n=`${l.p.en} · كود ${l.p.code}`; q=`${l.q} ${l.unit==='dozen'?pl(l.q,'دستة','دست'):pl(l.q,'كرتونة','كراتين')} (${fmt(l.pcs)} قطعة)`; m=l.p.price?l.pcs*l.p.price:0; }
     return `${i+1}) ${n}\n    ${q}${m?` = ${fmt(m)} ج.م`:''}`; });
-  const pay={instapay:'انستا باي',vcash:'فودافون كاش',branch:'في الفرع'}[ck.pay]||ck.pay;
+  const pay={instapay:'انستا باي',vcash:'محفظة إلكترونية',wallet:'محفظة إلكترونية',branch:'الدفع في الفرع'}[ck.pay]||ck.pay;
   const del=ck.method==='pickup'?'استلام من الفرع':`توصيل · ${ck.gov||''} · ${ck.addr||''}${ck.carrier&&!LOCAL.includes(ck.gov)?` · شركة الشحن: ${ck.carrier}`:''}`;
   return [`السلام عليكم، طلبية جديدة من موقع أطياب مكة`,`رقم الطلبية: ${no}`,``,`المحل/البراند: ${tr.shop||'-'}`,`الاسم: ${tr.name||'-'}`,`الموبايل: ${tr.phone||'-'}`,`المحافظة: ${tr.gov||'-'}${tr.type?` · النشاط: ${tr.type}`:''}`,``,`الطلبات:`,...lines,``,
     T.disc?`خصم البرومو كود: -${fmt(T.disc)} ج.م`:'', T.wallet?`من رصيد النقاط: -${fmt(T.wallet)} ج.م`:'', `الإجمالي: ${fmt(T.total)} ج.م`,``,`الاستلام: ${del}`,`الدفع: ${pay}`].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n'); }
+
+const SB_URL='https://njyhkbzprdepfvsfkreq.supabase.co', SB_KEY='sb_publishable_Kd72EzCjVqgiAxq1thJPqQ_C9yT-mCj', PAYNUM='01154990922';
+let SHOT=null;
+const PS={"xfer": "Transfer the total to this number", "copy": "Copy", "copied": "Number copied", "amount": "Amount", "ip": "from the InstaPay app to this number", "wl": "from Vodafone Cash, Etisalat Cash, Orange Cash or WE Pay", "up": "Upload the transfer screenshot", "upd": "Change screenshot", "need": "Required so we can confirm and prepare your order", "branch": "You pay cash at the branch when you collect the order.", "noshot": "Upload the transfer screenshot first", "fill": "Complete the missing details first", "sending": "Sending your order…", "fail": "The connection dropped while sending. Send the order and the transfer screenshot on WhatsApp with the button below.", "bad": "This image could not be read, try another one.", "cur": "EGP"};
+function payBox(T){ const ck=S.ck; if(ck.pay==='branch') return `<p class="hint" style="margin:12px 0 0">${PS.branch}</p>`;
+  return `<div class="paybox"><b>${PS.xfer}</b><div class="paynum"><span dir="ltr">${PAYNUM}</span><button type="button" class="btn line sm" id="copyNum">${PS.copy}</button></div>
+   <p class="hint" style="margin:0">${PS.amount}: <b>${fmt(T.total)} ${PS.cur}</b> · ${ck.pay==='instapay'?PS.ip:PS.wl}</p>
+   <label class="upl ${SHOT?'ok':''}"><input type="file" accept="image/*" id="ck_shot">${SHOT?`<img src="${SHOT.url}" alt="">`:'<i aria-hidden="true">⤒</i>'}<span><b>${SHOT?PS.upd:PS.up} *</b><small>${SHOT?esc(SHOT.name):PS.need}</small></span></label>
+   <span class="err" id="e_shot"></span></div>`; }
+function shrink(file){ return new Promise((res,rej)=>{ const u=URL.createObjectURL(file), im=new Image(); im.onload=()=>{ const k=Math.min(1,1600/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.82); }; im.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error('img')); }; im.src=u; }); }
+function lineInfo(l){ const KG={1000:'كيلو',500:'نص كيلو',250:'ربع كيلو',125:'تمن كيلو'}, pl=(n,a,b)=>n>=3&&n<=10?b:a;
+  if(l.oil) return {kind:'oil',name:'زيت '+l.p.en+' · '+l.p.sz,code:l.p.code,qty:`${l.q} × ${KG[l.unit]||l.unit}`,money:l.money};
+  if(l.bk) return {kind:'bk',name:l.p.en,code:'',qty:`${l.q} ${l.unit==='dozen'?pl(l.q,'دستة','دست'):l.unit==='pc'?'ستاند':pl(l.q,'قطعة','قطع')}`,money:l.money};
+  return {kind:'glass',name:l.p.en,code:l.p.code,qty:`${l.q} ${l.unit==='dozen'?pl(l.q,'دستة','دست'):pl(l.q,'كرتونة','كراتين')} (${fmt(l.pcs)} قطعة)`,money:l.p.price?l.pcs*l.p.price:0}; }
+async function sendOrder(T){ const ck=S.ck, tr=S.trader||{}; let path='';
+  if(ck.pay!=='branch'){ path=new Date().toISOString().slice(0,10)+'/'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2))+'.jpg';
+    const r=await fetch(`${SB_URL}/storage/v1/object/payments/${path}`,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'image/jpeg'},body:SHOT.blob});
+    if(!r.ok) throw new Error('upload '+r.status+' '+(await r.text()).slice(0,200)); }
+  const p={lang:LANG,shop:tr.shop,name:tr.name,phone:tr.phone,gov:ck.method==='delivery'?ck.gov:tr.gov,biz:tr.type,method:ck.method,address:ck.method==='delivery'?ck.addr:'',
+    carrier:ck.method==='delivery'&&!LOCAL.includes(ck.gov)?ck.carrier:'',pay:ck.pay,items:T.L.map(lineInfo),pieces:T.pieces,label:T.label,subtotal:T.sub,discount:T.disc,wallet:T.wallet,total:T.total,screenshot:path};
+  const r2=await fetch(`${SB_URL}/rest/v1/rpc/place_order`,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p})});
+  if(!r2.ok) throw new Error('order '+r2.status+' '+(await r2.text()).slice(0,200));
+  return await r2.json(); }
+
 function bindCheckout(){
   const ck=S.ck;
   document.querySelectorAll('input[name=method]').forEach(r=>r.onchange=e=>{ck.method=e.target.value;save();rerender();});
@@ -1500,12 +1539,23 @@ function bindCheckout(){
   const cf=$('#confirmOrd'); if(cf) cf.onclick=()=>{
     let ok=true; const set=(id,m)=>{ const el=$('#'+id); if(el) el.textContent=m; if(m) ok=false; };
     if(ck.method==='delivery'){ set('e_gov',ck.gov?'':'Choose a governorate'); set('e_addr',(ck.addr||'').trim().length>4?'':'Enter the full address'); if(ck.gov&&!LOCAL.includes(ck.gov)) set('e_carrier',(ck.carrier||'').trim()?'':'Name the courier company'); }
-    if(!ok){ toast('Complete the delivery details first'); return; }
-    const T=totals(), lo=S.loyal, no='AM-'+(1000+lo.orders.length+1), msg=orderMsg(T,no);
-    lo.orders.push({no,msg,total:T.total,earn:T.earn,label:T.label,pieces:T.pieces,method:ck.method,pay:ck.pay,carrier:ck.method==='delivery'&&!LOCAL.includes(ck.gov)?ck.carrier:''});
-    lo.points=lo.points-Math.round(T.wallet/RULES.val)+T.earn; lo.spent+=T.total+T.wallet;
-    S.cart={}; S.pick={}; ck.promo=''; ck.promoOk=false; ck.wallet=false; save(); try{ window.open(waLink(msg),'_blank','noopener'); }catch(e){} location.hash='#done';
+    if(!ok){ toast(PS.fill); return; }
+    if(ck.pay!=='branch'&&!SHOT){ set('e_shot',PS.noshot); toast(PS.noshot); $('.upl')?.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    const T=totals(), lo=S.loyal; cf.disabled=true; cf.textContent=PS.sending;
+    let w=null; try{ w=window.open('about:blank','_blank'); }catch(e){}
+    (async()=>{ let no, failed=false;
+      try{ no=await sendOrder(T); }catch(err){ console.error(err); failed=true; no='AM-W'+String(Date.now()).slice(-5); }
+      const msg=orderMsg(T,no)+(ck.pay==='branch'?'':failed?'\n\nهبعت سكرين التحويل هنا حالاً.':'\n\nسكرين التحويل اترفع مع الطلبية على الموقع.');
+      lo.orders.push({no,msg,failed,total:T.total,earn:T.earn,label:T.label,pieces:T.pieces,method:ck.method,pay:ck.pay,carrier:ck.method==='delivery'&&!LOCAL.includes(ck.gov)?ck.carrier:''});
+      lo.points=lo.points-Math.round(T.wallet/RULES.val)+T.earn; lo.spent+=T.total+T.wallet;
+      S.cart={}; S.pick={}; ck.promo=''; ck.promoOk=false; ck.wallet=false; SHOT=null; save();
+      try{ if(w&&!w.closed) w.location.href=waLink(msg); else window.open(waLink(msg),'_blank'); }catch(e){}
+      if(failed) toast(PS.fail);
+      location.hash='#done'; })();
   };
+  const cp=$('#copyNum'); if(cp) cp.onclick=()=>{ try{ navigator.clipboard.writeText(PAYNUM).then(()=>toast(PS.copied)); }catch(e){ toast(PAYNUM); } };
+  const fi=$('#ck_shot'); if(fi) fi.onchange=async()=>{ const f=fi.files&&fi.files[0]; if(!f) return;
+    try{ const b=await shrink(f); if(SHOT) URL.revokeObjectURL(SHOT.url); SHOT={blob:b,url:URL.createObjectURL(b),name:f.name}; rerender(); }catch(e){ const el=$('#e_shot'); if(el) el.textContent=PS.bad; } };
 }
 function toast(t){ const el=$('#toast'); el.textContent=t; el.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>el.hidden=true,2600); }
 
