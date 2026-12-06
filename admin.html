@@ -361,12 +361,13 @@ tr.row.sla-bad td:first-child,tr.row.sla-late td:first-child{box-shadow:inset -4
         <button class="btn" id="slaB">حفظ المواعيد</button> <span class="hint" id="slaMsg"></span>
       </div>
       <div class="card" style="margin-bottom:14px"><h3>إضافة موظف</h3>
-        <p class="hint" style="margin:0 0 12px">اعمل لكل موظف حساب بإيميله وباسورد، وابعتهوله. هيدخل من <b dir="ltr">atyabmakkah.com/admin.html</b> ويشوف شغله بس.</p>
+        <p class="hint" style="margin:0 0 12px">اكتب اسم الموظف وإيميله ووظيفته. لو سبت الباسورد فاضي هيطلعلك لينك تبعتهوله واتساب، يفتحه ويعمل الباسورد بنفسه (اللينك شغال ساعة ولمرة واحدة). بعدها بيدخل من <b dir="ltr">atyabmakkah.com/admin.html</b> ويشوف شغله بس.</p>
+        <div id="linkBox" hidden style="margin:0 0 12px;padding:12px;border:1px solid #b9dcc6;background:#f1f9f4;border-radius:12px"></div>
         <form id="addF" class="setf" novalidate>
           <div class="f"><label for="n_name">الاسم</label><input id="n_name" placeholder="مثلاً: منى" maxlength="40"></div>
           <div class="f"><label for="n_email">الإيميل</label><input id="n_email" type="email" dir="ltr" autocomplete="off"></div>
           <div class="f"><label for="n_role">الوظيفة</label><select id="n_role"><option value="reception">الاستقبال · يراجع الدفع ويأكد الطلب</option><option value="warehouse">المخزن · يجهّز الطلبية</option><option value="checker">المراجعة والشحن · يراجع ويسلّم للشحن</option><option value="owner">مدير · يشوف كل حاجة</option></select></div>
-          <div class="f"><label for="n_pw">باسورد أول مرة (8 حروف على الأقل)</label><input id="n_pw" type="text" dir="ltr" autocomplete="off"></div>
+          <div class="f"><label for="n_pw">باسورد (اختياري)</label><input id="n_pw" type="text" dir="ltr" autocomplete="off" placeholder="سيبه فاضي وهيطلعلك لينك"></div>
         </form>
         <button class="btn" id="addB">إضافة الموظف</button> <span class="hint" id="addMsg"></span>
       </div>
@@ -383,7 +384,7 @@ tr.row.sla-bad td:first-child,tr.row.sla-late td:first-child{box-shadow:inset -4
 
 <script>
 const SB_URL='https://njyhkbzprdepfvsfkreq.supabase.co', SB_KEY='sb_publishable_Kd72EzCjVqgiAxq1thJPqQ_C9yT-mCj', SITE='https://atyabmakkah.com', PAYNUM='01154990922';
-const authHash=location.hash;
+const authHash=location.hash, SETUP=new URLSearchParams(location.search).get('setup');
 const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true}});
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Math.round(+n||0).toLocaleString('en-US'), pct=(a,b)=>b?(Math.round(a/b*1000)/10)+'%':'-';
@@ -438,8 +439,9 @@ $('#loginF').onsubmit=async e=>{ e.preventDefault(); const b=$('#authB'); b.disa
   try{
     if(authMode==='login'){ const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value}); if(error) throw error; await boot(); }
     else if(authMode==='forgot'){ const {error}=await sb.auth.resetPasswordForEmail($('#em').value.trim(),{redirectTo:location.origin+location.pathname}); if(error) throw error; toast('لو الإيميل ده عندنا، هيوصله لينك دلوقتي.'); showAuth('login'); }
-    else { const {error}=await sb.auth.updateUser({password:$('#pw').value}); if(error) throw error; history.replaceState(null,'',location.pathname); boot.pwDone=true; await boot(); }
-  }catch(err){ $('#authE').textContent=/Invalid login/i.test(err.message)?'الإيميل أو الباسورد غلط.':/least|short|weak/i.test(err.message)?'الباسورد لازم يكون 8 حروف على الأقل.':err.message; }
+    else { if($('#pw').value.length<8) throw new Error('short'); if(SETUP&&!boot.verified){ const {error:ve}=await sb.auth.verifyOtp({token_hash:SETUP,type:'recovery'}); if(ve) throw new Error('setup'); boot.verified=true; }
+      const {error}=await sb.auth.updateUser({password:$('#pw').value}); if(error) throw error; history.replaceState(null,'',location.pathname); boot.pwDone=true; await boot(); }
+  }catch(err){ $('#authE').textContent=err.message==='setup'?'اللينك ده اتستخدم قبل كده أو انتهى. اطلب من المدير لينك جديد.':err.message==='short'?'الباسورد لازم يكون 8 حروف على الأقل.':/Invalid login/i.test(err.message)?'الإيميل أو الباسورد غلط.':/least|short|weak/i.test(err.message)?'الباسورد لازم يكون 8 حروف على الأقل.':err.message; }
   b.disabled=false; };
 $('#out').onclick=async()=>{ await sb.auth.signOut(); location.reload(); };
 $('#meBtn').onclick=async()=>{ const n=prompt('اسمك اللي هيظهر جنب الطلبات اللي بتتعامل معاها:',A.me?.name||''); if(!n) return;
@@ -731,20 +733,22 @@ async function vSettings(){ if(!vSettings.loaded){ vSettings.loaded=1; const [{d
 function staffList(){ const R=Object.entries(ROLEN);
   $('#staffL').innerHTML=`<table class="tbl2"><thead><tr><th>الاسم</th><th>الإيميل</th><th>الوظيفة</th><th></th></tr></thead>${(A.staff||[]).map(s=>{ const me=s.user_id===A.me.user_id; return `<tr data-u="${s.user_id}"><td><b>${esc(s.name||'-')}</b>${me?' <small class="hint">(انت)</small>':''}</td><td dir="ltr">${esc(s.email||'')}</td>
     <td>${me?ROLEN[s.role]||s.role:`<select data-role>${R.map(([k,n])=>`<option value="${k}" ${(ROLEN[s.role]?s.role:'reception')===k?'selected':''}>${n}</option>`).join('')}</select>`}</td>
-    <td style="white-space:nowrap">${me?'':`<button class="btn line mini" data-pw>باسورد جديد</button> <button class="btn red mini" data-rm>حذف</button>`}</td></tr>`; }).join('')}</table>`; }
+    <td style="white-space:nowrap">${me?'':`<button class="btn line mini" data-pw>لينك دخول جديد</button> <button class="btn red mini" data-rm>حذف</button>`}</td></tr>`; }).join('')}</table>`; }
 async function staffFn(body){ const {data,error}=await sb.functions.invoke('staff-admin',{body});
   if(error){ let m=error.message; try{ const j=await error.context.json(); m=j.error||m; }catch(e){} throw new Error(m); } if(data&&data.error) throw new Error(data.error); return data; }
+function showLink(name,email,url){ const b=$('#linkBox'), msg=`أهلاً ${name}، ده لينك حسابك في لوحة أطياب مكة. افتحه واعمل الباسورد بتاعك (شغال ساعة ولمرة واحدة):\n${url}\nوبعد كده بتدخل من atyabmakkah.com/admin.html بإيميلك ${email} والباسورد.`;
+  b.hidden=false; b.innerHTML=`<b>لينك ${esc(name)} جاهز ✓</b><p class="hint" style="margin:4px 0 10px">ابعتهوله دلوقتي، شغال ساعة ولمرة واحدة.</p><input readonly dir="ltr" value="${esc(url)}" style="width:100%;height:38px;border:1px solid var(--line);border-radius:8px;padding:0 8px;margin-bottom:8px"><div class="acts"><button class="btn mini" id="cpL">نسخ الرسالة</button><a class="btn green mini" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">ابعتها واتساب</a></div>`;
+  $('#cpL').onclick=()=>{ navigator.clipboard.writeText(msg).then(()=>toast('اتنسخت ✓')); }; b.scrollIntoView({behavior:'smooth',block:'center'}); }
 async function reloadStaff(){ const {data}=await sb.from('staff').select('*'); A.staff=data||[]; staffList(); }
 $('#addB').onclick=async()=>{ const b=$('#addB'), m=$('#addMsg'), email=$('#n_email').value.trim(), name=$('#n_name').value.trim(), pw=$('#n_pw').value, rl=$('#n_role').value;
-  if(!name) return m.textContent='اكتب اسم الموظف'; if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return m.textContent='الإيميل مش مظبوط'; if(pw.length<8) return m.textContent='الباسورد لازم يكون 8 حروف على الأقل';
+  if(!name) return m.textContent='اكتب اسم الموظف'; if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return m.textContent='الإيميل مش مظبوط'; if(pw&&pw.length<8) return m.textContent='الباسورد لازم يكون 8 حروف على الأقل، أو سيبه فاضي';
   b.disabled=true; m.textContent='بنعمل الحساب…';
-  try{ await staffFn({action:'create',email,name,password:pw,role:rl}); m.textContent=`اتعمل ✓ ابعت لـ${name}: الإيميل ${email} والباسورد اللي كتبته، واللينك atyabmakkah.com/admin.html`; $('#addF').reset(); await reloadStaff(); }
+  try{ const r=await staffFn({action:'create',email,name,password:pw,role:rl}); m.textContent=pw?`اتعمل ✓ ابعت لـ${name}: الإيميل ${email} والباسورد اللي كتبته، واللينك atyabmakkah.com/admin.html`:'اتعمل ✓'; if(r.setup) showLink(name,email,r.setup); $('#addF').reset(); await reloadStaff(); }
   catch(e){ m.textContent='ماتعملش: '+e.message; } b.disabled=false; };
 $('#staffL').onchange=async e=>{ const sel=e.target.closest('[data-role]'); if(!sel) return; const u=sel.closest('tr').dataset.u;
   const {error}=await sb.from('staff').update({role:sel.value}).eq('user_id',u); if(error) return toast('ماتغيرتش: '+error.message); const s=A.staff.find(x=>x.user_id===u); if(s) s.role=sel.value; toast('اتغيرت الوظيفة لـ'+ROLEN[sel.value]); };
 $('#staffL').onclick=async e=>{ const tr=e.target.closest('tr[data-u]'); if(!tr) return; const u=tr.dataset.u, s=A.staff.find(x=>x.user_id===u);
-  if(e.target.closest('[data-pw]')){ const p=prompt('اكتب باسورد جديد لـ'+(s?.name||'')+' (8 حروف على الأقل):',''); if(!p) return; if(p.length<8) return toast('الباسورد لازم يكون 8 حروف على الأقل');
-    try{ await staffFn({action:'password',user_id:u,password:p}); toast('اتغير الباسورد ✓ ابعته للموظف'); }catch(er){ toast('ماتغيرش: '+er.message); } }
+  if(e.target.closest('[data-pw]')){ try{ const r=await staffFn({action:'link',user_id:u}); showLink(s?.name||'',s?.email||'',r.setup); }catch(er){ toast('ماطلعش اللينك: '+er.message); } }
   if(e.target.closest('[data-rm]')){ if(!confirm('حذف حساب '+(s?.name||s?.email||'')+'؟ مش هيقدر يدخل اللوحة تاني.')) return;
     try{ await staffFn({action:'remove',user_id:u}); await reloadStaff(); toast('اتحذف الحساب'); }catch(er){ toast('ماتحذفش: '+er.message); } } };
 $('#saveSet').onclick=async()=>{ const by=A.me?.name||A.me?.email, now=new Date().toISOString();
@@ -825,6 +829,7 @@ function live(){ sb.channel('live').on('postgres_changes',{event:'*',schema:'pub
 
 /* ---------- boot ---------- */
 async function boot(){
+  if(SETUP&&!boot.pwDone){ await sb.auth.signOut().catch(()=>{}); return showAuth('set'); }
   if(/type=(invite|recovery)/.test(authHash)&&!boot.pwDone){ const {data}=await sb.auth.getSession(); if(data.session) return showAuth('set'); }
   const {data:{session}}=await sb.auth.getSession(); if(!session) return showAuth('login');
   const {data:me}=await sb.from('staff').select('*').eq('user_id',session.user.id).maybeSingle();
