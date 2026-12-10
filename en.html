@@ -18,6 +18,9 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
+<!-- Google tag (gtag.js) - Google Ads -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18619247102"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','AW-18619247102');</script>
 <!-- META PIXEL -->
 </head>
 <body>
@@ -1706,6 +1709,7 @@ function bindCheckout(){
     (async()=>{ let no, failed=false;
       try{ no=await sendOrder(T); }catch(err){ console.error(err); failed=true; no='AM-W'+String(Date.now()).slice(-5); }
       const msg=orderMsg(T,no)+(ck.pay==='branch'?'':failed?'\n\nهبعت سكرين التحويل هنا حالاً.':'\n\nسكرين التحويل اترفع مع الطلبية على الموقع.');
+      try{ if(window.gtag) gtag('event','conversion',{send_to:'AW-18619247102/_OVfCKGA3ckdEP7TrK5F',value:Number(T.total)||0,currency:'EGP',transaction_id:String(no)}); }catch(e){}
       lo.orders.push({no,msg,failed,total:T.total,earn:T.earn,label:T.label,pieces:T.pieces,method:ck.method,pay:ck.pay,carrier:ck.method==='delivery'?ck.carrier:''});
       lo.points=lo.points-Math.round(T.wallet/RULES.val)+T.earn; lo.spent+=T.total+T.wallet;
       S.cart={}; S.pick={}; ck.promo=''; ck.promoOk=false; ck.wallet=false; SHOT=null; ck.amt=''; save();
