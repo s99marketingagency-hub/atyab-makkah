@@ -989,6 +989,31 @@ body.trader a[href="#register"]{display:none!important}
 
 .ofr-items.three .ofr-im{aspect-ratio:auto!important;height:100px}
 @media (max-width:640px){.ofr-items.three .ofr-im{height:70px}.ofr-card .ofr-cd{flex-wrap:wrap}.ofr-card .ofr-cd>span{width:100%;text-align:center;margin:0}.ofr-card .ofr-cd div{padding:3px 6px!important}}
+
+/* teaser strip: one calm palette */
+.tz{background:linear-gradient(180deg,#fffdf9,#fbf6ee);border-color:#eadfcb}
+.tz-r{gap:10px}
+.tz-r a{gap:3px}
+.tz-i{background:radial-gradient(circle at 50% 38%,#ffffff 0,#f6eee1 70%,#efe4d2 100%);border:1px solid #eadfcb;border-radius:12px;padding:8px;box-sizing:border-box;height:112px;aspect-ratio:auto!important}
+.tz-i img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;filter:drop-shadow(0 6px 8px #5a3d1a22)}
+.tz-b{display:block;font-size:9.5px!important;letter-spacing:.04em;font-weight:800;color:#a8792e!important;margin-top:4px;text-transform:uppercase}
+.tz-r b{font-size:12.5px;color:#2a1c12}
+.tz-r em{color:#8a7a66!important;font-weight:600!important;font-size:10.5px!important}
+.tz.pop .tz-i{height:84px;padding:6px}
+.tz.pop .tz-r small.tz-b{display:block!important}
+.xo .tz .tz-i{height:150px}
+@media (max-width:640px){.tz-i{height:96px}.tz.pop .tz-i{height:76px}}
+
+.tz.pop .tz-i{height:70px}
+.tz.pop{margin-top:8px}
+.tz.pop .tz-r b{font-size:12px}
+
+.tz-i img{object-fit:contain!important;width:100%!important;height:100%!important;max-width:none}
+.xo .tz .tz-i{height:160px;padding:12px}
+.ofr-top{padding-top:14px!important;padding-bottom:12px!important}
+
+.tz-i{position:relative;display:block!important}
+.tz-i img{position:absolute;inset:8px;width:calc(100% - 16px)!important;height:calc(100% - 16px)!important}
 </style>
 
 <div class="tick" aria-label="Atyab Makkah — Egypt's best wholesale prices — Kings of the Market"><div class="tick-run"><span class="tx">🎄 New Year offers 2027</span><i>✦</i><span class="tx">Happy holidays from Atyab Makkah</span><i>✦</i><span>15 EGP off bakhoor, oud and maamoul</span><i>✦</i><span>DANA oils: 20% off every size</span><i>✦</i><span>Atyab Makkah</span><i>✦</i><span>Egypt’s best wholesale prices</span><i>✦</i><span>Kings of the market</span><i>✦</i><span>By the dozen or the carton</span><i>✦</i><span>1,000+ cartons in stock</span><i>✦</i><span>Delivery to every governorate</span><i>✦</i><span>Atyab Makkah</span><i>✦</i><span>Egypt’s best wholesale prices</span><i>✦</i><span>Kings of the market</span><i>✦</i><span>By the dozen or the carton</span><i>✦</i><span>1,000+ cartons in stock</span><i>✦</i><span>Delivery to every governorate</span><i>✦</i><span>Atyab Makkah</span><i>✦</i><span>Egypt’s best wholesale prices</span><i>✦</i><span>Kings of the market</span><i>✦</i><span>By the dozen or the carton</span><i>✦</i><span>1,000+ cartons in stock</span><i>✦</i><span>Delivery to every governorate</span><i>✦</i><span>Atyab Makkah</span><i>✦</i><span>Egypt’s best wholesale prices</span><i>✦</i><span>Kings of the market</span><i>✦</i><span>By the dozen or the carton</span><i>✦</i><span>1,000+ cartons in stock</span><i>✦</i><span>Delivery to every governorate</span><i>✦</i></div></div>
@@ -1093,10 +1118,10 @@ const insW=LANG==='ar'?['بدلاً من','سعره']:['Instead of','now'];
 const insTx=(was,p,cur)=>`<span class="ins-t">${insW[0]} <s class="ins-w">${fmt(was)}</s> ${insW[1]} <strong>${fmt(p)} ${cur}</strong></span>`;
 const insPr=(was,p,cur)=>`<span class="ofr-pr ins"><em>${insW[0]} <s>${fmt(was)}</s></em><strong>${insW[1]} ${fmt(p)} ${cur}</strong></span>`;
 const TZ={h:'More offers for registered shops',s:'DANA · Technico · Ansaam',tp:'Trade price · •••',cta:'Register for more offers'};
-function tzItems(){ const R=[], oil=(id,h)=>{ const o=O.find(x=>x.id===id&&x.h===h); if(o){ const hh=house(h); R.push({img:hh.cut,bg:hh.bg,n:o.n,sub:hh.name,href:'#oil-'+o.id}); } }, bk=(lid,ix)=>{ const l=BK.find(x=>x.id===lid), it=l&&l.items[ix]; if(it&&it.img) R.push({img:it.img,bg:'#fff',n:bkName(it),sub:bkT(l),href:'#bk-'+lid}); };
+function tzItems(){ const R=[], oil=(id,h)=>{ const o=O.find(x=>x.id===id&&x.h===h); if(o){ const hh=house(h); R.push({img:hh.cut,n:o.n,br:h==='dana'?'DANA':'TECHNICO',href:'#oil-'+o.id}); } }, bk=(lid,ix)=>{ const l=BK.find(x=>x.id===lid), it=l&&l.items[ix]; if(it&&it.img) R.push({img:it.img,n:bkName(it),br:'ANSAAM',href:'#bk-'+lid}); };
   oil(1209,'dana'); oil(1215,'dana'); oil(949,'technico'); oil(958,'technico'); bk('sticks',6); bk('cones',6); return R; }
 function tzHTML(pop){ if(S.status==='approved') return ''; const R=tzItems(); if(!R.length) return '';
-  return `<div class="tz ${pop?'pop':''}"><div class="tz-h"><b>${TZ.h}</b><small>${TZ.s}</small></div><div class="tz-r">${R.map(x=>`<a href="#register" ${pop?'data-ofx="1"':''}><span class="tz-i" style="--hb:${x.bg}"><img loading="lazy" decoding="async" src="${x.img}" alt="${esc(x.n)}"></span><b dir="auto">${esc(x.n)}</b><small>${esc(x.sub)}</small><em>${TZ.tp}</em></a>`).join('')}</div>${pop?'':`<a class="tz-cta" href="#register">${TZ.cta} ${LANG==='ar'?'←':'→'}</a>`}</div>`; }
+  return `<div class="tz ${pop?'pop':''}"><div class="tz-h"><b>${TZ.h}</b><small>${TZ.s}</small></div><div class="tz-r">${R.map(x=>`<a href="#register" ${pop?'data-ofx="1"':''}><span class="tz-i" ><img loading="lazy" decoding="async" src="${x.img}" alt="${esc(x.n)}"></span><small class="tz-b">${esc(x.br)}</small><b dir="auto">${esc(x.n)}</b><em>🔒 ${TZ.tp.replace(' · •••','')}</em></a>`).join('')}</div>${pop?'':`<a class="tz-cta" href="#register">${TZ.cta} ${LANG==='ar'?'←':'→'}</a>`}</div>`; }
 function offerItems(){ const R=[]; ['oudm','jars','mamoul'].concat(BK.map(l=>l.id)).filter((v,k,a)=>a.indexOf(v)===k).forEach(id=>{ const l=BK.find(x=>x.id===id); if(l) l.items.forEach((it,ix)=>{ if(onOffer(it)&&!it.hidden) R.push({l,it,ix}); }); }); return R.filter(x=>x.it.feat).concat(R.filter(x=>!x.it.feat)); }
 const featOffers=()=>offerItems().filter(x=>x.it.feat);
 function offerDeadline(){ const e=[]; if(offerItems().length) e.push(rollEnd(OFFER_END)); if(danaOn()) e.push(rollEnd(DANA_END)); return e.length?Math.min(...e):0; }
