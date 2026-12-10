@@ -957,6 +957,38 @@ body.trader a[href="#register"]{display:none!important}
 .ofr-cd b{font-size:18px!important}
 .ofr-act{padding-top:10px!important;padding-bottom:14px!important}
 .ofr-act .btn{min-height:44px}
+
+.tz{margin:16px 0 4px;border:1px solid #e9dcc4;border-radius:16px;background:#fff;padding:12px 12px 10px;color:var(--ink)}
+.tz.pop{margin:10px 16px 0}
+.tz-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.tz-h b{font-size:15px}.tz-h small{color:var(--muted);font-size:12px}
+.tz-r{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.tz-r a{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;text-decoration:none;color:inherit;min-width:0}
+.tz-i{display:grid;place-items:center;width:100%;aspect-ratio:1/1;border-radius:10px;background:var(--hb,#fff);overflow:hidden}
+.tz-i img{width:100%;height:100%;object-fit:contain}
+.tz-r b{font-size:12px;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tz-r small{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tz-r em{font-style:normal;font-size:10.5px;color:#9a2a1c;font-weight:700;white-space:nowrap}
+.tz-cta{display:block;text-align:center;margin-top:10px;padding:9px;border-radius:999px;background:#9a2a1c;color:#fff!important;font-weight:800;font-size:14px;text-decoration:none}
+.xo .tz{max-width:none}
+@media (max-width:640px){.tz-r{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.tz-r a{flex:0 0 27%;scroll-snap-align:start}}
+
+.ofr-card .ofr-cd{display:flex!important;align-items:center;justify-content:center;gap:6px!important;max-width:none!important;padding:10px 16px 0!important}
+.ofr-card .ofr-cd>span{grid-column:auto;margin-inline-end:4px}
+.ofr-card .ofr-cd div{display:flex;align-items:baseline;gap:3px;padding:4px 8px!important;min-width:0}
+.ofr-card .ofr-cd b{font-size:16px!important;display:inline}
+.ofr-card .ofr-cd small{font-size:11px}
+.tz.pop{padding:10px 10px 8px}
+.tz.pop .tz-h{margin-bottom:6px}
+.tz.pop .tz-r small{display:none}
+.ofr-dana .od-t small{margin-bottom:2px}
+
+.ofr-items.three .ofr-im{aspect-ratio:3/2}
+.ofr-dana{grid-template-columns:70px 1fr!important;gap:10px!important}
+.ofr-dana .od-im img{max-height:84px;object-fit:contain}
+
+.ofr-items.three .ofr-im{aspect-ratio:auto!important;height:100px}
+@media (max-width:640px){.ofr-items.three .ofr-im{height:70px}.ofr-card .ofr-cd{flex-wrap:wrap}.ofr-card .ofr-cd>span{width:100%;text-align:center;margin:0}.ofr-card .ofr-cd div{padding:3px 6px!important}}
 </style>
 
 <div class="tick" aria-label="Atyab Makkah — Egypt's best wholesale prices — Kings of the Market"><div class="tick-run"><span class="tx">🎄 New Year offers 2027</span><i>✦</i><span class="tx">Happy holidays from Atyab Makkah</span><i>✦</i><span>15 EGP off bakhoor, oud and maamoul</span><i>✦</i><span>DANA oils: 20% off every size</span><i>✦</i><span>Atyab Makkah</span><i>✦</i><span>Egypt’s best wholesale prices</span><i>✦</i><span>Kings of the market</span><i>✦</i><span>By the dozen or the carton</span><i>✦</i><span>1,000+ cartons in stock</span><i>✦</i><span>Delivery to every governorate</span><i>✦</i><span>Atyab Makkah</span><i>✦</i><span>Egypt’s best wholesale prices</span><i>✦</i><span>Kings of the market</span><i>✦</i><span>By the dozen or the carton</span><i>✦</i><span>1,000+ cartons in stock</span><i>✦</i><span>Delivery to every governorate</span><i>✦</i><span>Atyab Makkah</span><i>✦</i><span>Egypt’s best wholesale prices</span><i>✦</i><span>Kings of the market</span><i>✦</i><span>By the dozen or the carton</span><i>✦</i><span>1,000+ cartons in stock</span><i>✦</i><span>Delivery to every governorate</span><i>✦</i><span>Atyab Makkah</span><i>✦</i><span>Egypt’s best wholesale prices</span><i>✦</i><span>Kings of the market</span><i>✦</i><span>By the dozen or the carton</span><i>✦</i><span>1,000+ cartons in stock</span><i>✦</i><span>Delivery to every governorate</span><i>✦</i></div></div>
@@ -1060,6 +1092,11 @@ const OFR={ar:{tag:'عرض',kick:'عروض لفترة محدودة',head:'عرو
 const insW=LANG==='ar'?['بدلاً من','سعره']:['Instead of','now'];
 const insTx=(was,p,cur)=>`<span class="ins-t">${insW[0]} <s class="ins-w">${fmt(was)}</s> ${insW[1]} <strong>${fmt(p)} ${cur}</strong></span>`;
 const insPr=(was,p,cur)=>`<span class="ofr-pr ins"><em>${insW[0]} <s>${fmt(was)}</s></em><strong>${insW[1]} ${fmt(p)} ${cur}</strong></span>`;
+const TZ={h:'More offers for registered shops',s:'DANA · Technico · Ansaam',tp:'Trade price · •••',cta:'Register for more offers'};
+function tzItems(){ const R=[], oil=(id,h)=>{ const o=O.find(x=>x.id===id&&x.h===h); if(o){ const hh=house(h); R.push({img:hh.cut,bg:hh.bg,n:o.n,sub:hh.name,href:'#oil-'+o.id}); } }, bk=(lid,ix)=>{ const l=BK.find(x=>x.id===lid), it=l&&l.items[ix]; if(it&&it.img) R.push({img:it.img,bg:'#fff',n:bkName(it),sub:bkT(l),href:'#bk-'+lid}); };
+  oil(1209,'dana'); oil(1215,'dana'); oil(949,'technico'); oil(958,'technico'); bk('sticks',6); bk('cones',6); return R; }
+function tzHTML(pop){ if(S.status==='approved') return ''; const R=tzItems(); if(!R.length) return '';
+  return `<div class="tz ${pop?'pop':''}"><div class="tz-h"><b>${TZ.h}</b><small>${TZ.s}</small></div><div class="tz-r">${R.map(x=>`<a href="#register" ${pop?'data-ofx="1"':''}><span class="tz-i" style="--hb:${x.bg}"><img loading="lazy" decoding="async" src="${x.img}" alt="${esc(x.n)}"></span><b dir="auto">${esc(x.n)}</b><small>${esc(x.sub)}</small><em>${TZ.tp}</em></a>`).join('')}</div>${pop?'':`<a class="tz-cta" href="#register">${TZ.cta} ${LANG==='ar'?'←':'→'}</a>`}</div>`; }
 function offerItems(){ const R=[]; ['oudm','jars','mamoul'].concat(BK.map(l=>l.id)).filter((v,k,a)=>a.indexOf(v)===k).forEach(id=>{ const l=BK.find(x=>x.id===id); if(l) l.items.forEach((it,ix)=>{ if(onOffer(it)&&!it.hidden) R.push({l,it,ix}); }); }); return R.filter(x=>x.it.feat).concat(R.filter(x=>!x.it.feat)); }
 const featOffers=()=>offerItems().filter(x=>x.it.feat);
 function offerDeadline(){ const e=[]; if(offerItems().length) e.push(rollEnd(OFFER_END)); if(danaOn()) e.push(rollEnd(DANA_END)); return e.length?Math.min(...e):0; }
@@ -1080,6 +1117,7 @@ function offHome(){ const all=offerItems(), fe=featOffers(), dn=danaOn(), its=S.
     ${dn?`<a class="xo-dana" href="#house-dana"><span class="xo-pct"><small>${OFR.off}</small><b>20%</b></span><span class="xo-dt"><em>DANA Fragrance</em><b>${OFR.dt}</b><small>${OFR.dp}</small>${ap&&ex?`<span class="xo-ex">${OFR.dex}: ${esc(ex.n)} · ${insTx(ex.p,oNow(ex),cur)} ${OFR.kg}</span>`:`<span class="xo-ex">${OFR.more2}</span>`}<u>${OFR.dcta} ${ar?'←':'→'}</u></span><img src="${house('dana').cut}" alt="DANA"></a>`:''}
     ${its.slice(0,dn?2:4).map(({l,it})=>`<a class="xo-it" href="#bk-${l.id}"><span class="xo-im"><img loading="lazy" decoding="async" src="${it.img}" alt="${esc(bkName(it))}"><i>-15</i></span><b>${esc(bkName(it))}</b><small>${BT.grp[l.grp]} · ${OFR.xmin}</small>${insPr(it.was,it.p,cur)}</a>`).join('')}
    </div>
+   ${tzHTML(0)}
    ${its.length>(dn?2:4)?`<div class="xo-rh"><h3>${OFR.xbk} <small class="xo-n">${its.length}</small></h3><div class="dh-r">${arrows()}</div></div><div class="sigrow xo-row">${its.map(({l,it})=>`<a class="sc" href="#bk-${l.id}"><div class="im"><img loading="lazy" decoding="async" src="${it.img}" alt="${esc(bkName(it))}"><i class="xo-off">⁦-15⁩</i></div><div class="t"><b ${ar?'':'dir="auto"'}>${esc(bkName(it))}</b></div><div class="c">${bkT(l)} · ${OFR.xmin}</div><div class="c pr">${insPr(it.was,it.p,cur)}</div></a>`).join('')}</div>`:''}
    ${dn?`<div class="xo-rh"><h3>${OFR.xrow}</h3><div class="dh-r"><a class="more" href="#house-dana">${OFR.xall}</a>${arrows()}</div></div><div class="sigrow xo-row">${dsel.map(oCard).join('')}</div>`:''}
   </div></section>`; }
@@ -1089,9 +1127,10 @@ function offerPop(){ if($('#ofr')) return; const fe=featOffers(), its=fe.length?
   el.innerHTML=`<div class="ofr-bg" data-ofx="1"></div><div class="ofr-card"><button class="ofr-x" type="button" data-ofx="1" aria-label="${OFR.close}">×</button>
    <div class="ofr-top">${xmasOn()?snowHTML(16,'260px'):''}<span class="ofr-k">${xmasOn()?OFR.xk:OFR.kick}</span><h2>${its.length?OFR.kh:OFR.dt}</h2><p>${its.length?OFR.p:OFR.dp}</p></div>
    ${its.length?`<div class="ofr-items three">${its.slice(0,3).map(({l,it})=>`<a class="ofr-it" href="#bk-${l.id}" data-ofx="1"><span class="ofr-im"><img src="${it.img}" alt="${esc(bkName(it))}"><i>-15</i></span><b>${esc(bkName(it))}</b>${insPr(it.was,it.p,cur)}</a>`).join('')}</div>${its.length>3?`<a class="ofr-more" href="#offers" data-ofx="1">${OFR.more(its.length-3)} ${LANG==='ar'?'←':'→'}</a>`:''}`:''}
-   ${dn?`<a class="ofr-dana" href="#house-dana" data-ofx="1"><span class="od-im"><img src="${house('dana').cut}" alt="DANA"><i>-20%</i></span><span class="od-t"><b>${OFR.dt}</b><small>${OFR.dp}</small>${ap&&ex?`<span class="ofr-pr dex"><em>${OFR.dex}: ${esc(ex.n)}</em> ${insTx(ex.p,oNow(ex),cur)} <small>${OFR.kg}</small></span>`:`<span class="ofr-pr dex"><em>${OFR.more2}</em></span>`}<u>${OFR.dcta} ${LANG==='ar'?'←':'→'}</u></span></a>`:''}
+   ${dn?`<a class="ofr-dana" href="#house-dana" data-ofx="1"><span class="od-im"><img src="${house('dana').cut}" alt="DANA"><i>-20%</i></span><span class="od-t"><b>${OFR.dt}</b><small>${OFR.dp}</small>${ap&&ex?`<span class="ofr-pr dex"><em>${OFR.dex}: ${esc(ex.n)}</em> ${insTx(ex.p,oNow(ex),cur)} <small>${OFR.kg}</small></span>`:''}<u>${OFR.dcta} ${LANG==='ar'?'←':'→'}</u></span></a>`:''}
+   ${tzHTML(1)}
    <div class="ofr-cd">${cdHTML()}</div>
-   <div class="ofr-act"><a class="btn dark" href="${ap?(its.length?'#offers':'#house-dana'):'#register'}" data-ofx="1">${ap?OFR.cta:OFR.reg}</a><button class="btn line" type="button" data-ofx="1">${OFR.later}</button></div></div>`;
+   <div class="ofr-act"><a class="btn dark" href="${ap?(its.length?'#offers':'#house-dana'):'#register'}" data-ofx="1">${ap?OFR.cta:TZ.cta}</a><button class="btn line" type="button" data-ofx="1">${OFR.later}</button></div></div>`;
   document.body.appendChild(el); document.documentElement.style.overflow='hidden';
   el.addEventListener('click',e=>{ if(e.target.closest('[data-ofx]')){ el.remove(); document.documentElement.style.overflow=''; } });
   addEventListener('keydown',function esc_(e){ if(e.key==='Escape'&&document.body.contains(el)){ el.remove(); document.documentElement.style.overflow=''; removeEventListener('keydown',esc_); } });
