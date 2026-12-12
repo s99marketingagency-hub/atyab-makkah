@@ -1098,6 +1098,25 @@ body.sx-on{overflow:hidden}
 @media (max-width:640px){.sx{padding:0}.sx-in{max-width:none;max-height:none;height:100svh;border-radius:0}.sx-r{grid-template-columns:46px 1fr auto}.sx-i{width:46px;height:46px}.sx-r em{font-size:11.5px}}
 
 #sxq::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+
+.hsb{display:flex;align-items:center;gap:14px;width:100%;max-width:560px;margin-top:18px;padding:10px 10px 10px 18px;border-radius:18px;border:1.5px solid #d8c4a0;background:#fffdf9;color:var(--ink);font:inherit;cursor:pointer;text-align:start;box-shadow:0 14px 34px -18px #3a24104d;transition:border-color .2s,box-shadow .2s}
+[dir=rtl] .hsb{padding:10px 18px 10px 10px}
+.hsb:hover{border-color:#a8792e;box-shadow:0 18px 40px -18px #3a241073}
+.hsb svg{flex:none;color:#a8792e}
+.hsb span{flex:1;min-width:0;display:grid}
+.hsb b{font-size:16px;font-weight:800}
+.hsb small{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hsb em{flex:none;font-style:normal;font-weight:800;font-size:14px;color:#fff;background:#2a1c12;border-radius:12px;padding:10px 18px}
+.hsb-w{padding-top:26px;padding-bottom:4px;display:flex;justify-content:center}
+.hsb-w .hsb{max-width:760px;margin:0}
+@media (max-width:640px){.hsb{padding:8px 8px 8px 14px}.hsb em{padding:9px 12px;font-size:13px}.hsb b{font-size:15px}}
+
+.cx-word .hsb.dk{margin:22px auto 0;max-width:520px;pointer-events:auto;background:#ffffff14;border-color:#ffffff40;color:#fff;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 18px 40px -18px #000c}
+.cx-word .hsb.dk svg{color:#f6cf72}
+.cx-word .hsb.dk small{color:#e9dcc7}
+.cx-word .hsb.dk em{background:#f6cf72;color:#2a1c12}
+.cx-word .hsb.dk b{color:#fff}
+@media (max-width:640px){.cx-word .hsb.dk{width:calc(100vw - 40px)}}
 </style>
 
 <div class="tick" aria-label="أطياب مكة · أرخص سعر جملة في مصر · ملوك السوق"><div class="tick-run"><span class="tx">🎄 عروض رأس السنة 2027</span><i>✦</i><span class="tx">كل سنة وانتم طيبين</span><i>✦</i><span>وفّر 180 ج.م في الدستة على البخور والعود والمعمول</span><i>✦</i><span>زيوت دانا خصم 20% على كل الأوزان</span><i>✦</i><span>أطياب مكة</span><i>✦</i><span>أرخص سعر جملة في مصر</span><i>✦</i><span>ملوك السوق</span><i>✦</i><span>بالدستة أو بالكرتونة</span><i>✦</i><span>أكتر من 1,000 كرتونة في المخزن</span><i>✦</i><span>توصيل لكل المحافظات</span><i>✦</i><span>أطياب مكة</span><i>✦</i><span>أرخص سعر جملة في مصر</span><i>✦</i><span>ملوك السوق</span><i>✦</i><span>بالدستة أو بالكرتونة</span><i>✦</i><span>أكتر من 1,000 كرتونة في المخزن</span><i>✦</i><span>توصيل لكل المحافظات</span><i>✦</i><span>أطياب مكة</span><i>✦</i><span>أرخص سعر جملة في مصر</span><i>✦</i><span>ملوك السوق</span><i>✦</i><span>بالدستة أو بالكرتونة</span><i>✦</i><span>أكتر من 1,000 كرتونة في المخزن</span><i>✦</i><span>توصيل لكل المحافظات</span><i>✦</i><span>أطياب مكة</span><i>✦</i><span>أرخص سعر جملة في مصر</span><i>✦</i><span>ملوك السوق</span><i>✦</i><span>بالدستة أو بالكرتونة</span><i>✦</i><span>أكتر من 1,000 كرتونة في المخزن</span><i>✦</i><span>توصيل لكل المحافظات</span><i>✦</i></div></div>
@@ -1257,18 +1276,19 @@ function vHome(){
   return `
   <section class="cx" id="cx"><div class="cx-stage" id="cxStage">
     <div class="cx-bg dark" aria-hidden="true"></div><div class="cx-bg light" id="cxLight" aria-hidden="true"></div>
-    ${xmasOn()?snowHTML(26,'110svh'):''}<div class="cx-word" id="cxWord">${xmasOn()&&(offerItems().length||danaOn())?`<span class="cx-x">🎄 ${OFR.xk}</span>`:''}<h1>${L.big}</h1><p>${L.kicker}</p></div>
+    ${xmasOn()?snowHTML(26,'110svh'):''}<div class="cx-word" id="cxWord">${xmasOn()&&(offerItems().length||danaOn())?`<span class="cx-x">🎄 ${OFR.xk}</span>`:''}<h1>${L.big}</h1><p>${L.kicker}</p><button class="hsb dk" type="button" data-sxo="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span><b>دوّر على أي منتج</b><small>عود الخنجر، دانا، إزاز 50 مل، أو الكود</small></span><em>بحث</em></button></div>
     <div class="cx-box" id="cxBox" aria-hidden="true"><div class="cx-cube" id="cxCube">${faces}</div><span class="cx-shadow"></span></div>
     <div class="cx-info" id="cxInfo">
       <span class="eyebrow">${L.who}</span><h2>${L.whoH}</h2><p>${L.whoP}</p>
       <div class="cx-for"><b>${L.forH}</b><p>${S.status==='approved'?(L.forP2||L.forP):L.forP}</p></div>
       <dl class="cx-specs">${L.specs(av.length).map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
-      <div class="btns"><a class="btn dark" href="#register">${L.btn1}</a><button class="btn line" type="button" data-jump="depts">${L.btn2}</button></div>
+      <div class="btns"><a class="btn dark" href="#register">${L.btn1}</a><button class="btn line" type="button" data-jump="depts">${L.btn2}</button></div><button class="hsb" type="button" data-sxo="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span><b>دوّر على أي منتج</b><small>عود الخنجر، دانا، إزاز 50 مل، أو الكود</small></span><em>بحث</em></button>
     </div>
     <div class="cx-cue" id="cxCue"><span></span>${L.cue}</div>
   </div></section>
 
   ${offHome()}
+    <div class="wrap hsb-w"><button class="hsb" type="button" data-sxo="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span><b>دوّر على أي منتج</b><small>عود الخنجر، دانا، إزاز 50 مل، أو الكود</small></span><em>بحث</em></button></div>
 
   <section class="sec dpt-intro" id="depts" style="padding-bottom:0"><div class="wrap">
     <div class="sec-h" style="margin-bottom:22px"><div><span class="eyebrow">${L.deptsEy}</span><h2>${L.deptsH}</h2></div></div>
@@ -1873,7 +1893,7 @@ function sxRender(){ const q=$('#sxq').value, B=$('#sxB');
   B.innerHTML=grp; }
 function sxOpen(){ const x=$('#sx'); x.hidden=false; document.body.classList.add('sx-on'); SXI=null; const i=$('#sxq'); i.value=S.q||''; sxRender(); setTimeout(()=>i.focus(),30); }
 function sxClose(){ $('#sx').hidden=true; document.body.classList.remove('sx-on'); }
-function initSearch(){ $('#sBtn').onclick=sxOpen; $('#sxX').onclick=sxClose;
+function initSearch(){ $('#sBtn').onclick=sxOpen; document.addEventListener('click',e=>{ if(e.target.closest('[data-sxo]')) sxOpen(); }); $('#sxX').onclick=sxClose;
   $('#sx').addEventListener('click',e=>{ if(e.target.id==='sx') return sxClose();
     const c=e.target.closest('[data-sxc]'); if(c){ $('#sxq').value=c.dataset.sxc; sxRender(); $('#sxq').focus(); return; }
     const a=e.target.closest('[data-sxa]'); if(a){ S.q=$('#sxq').value.trim(); S.olim=60; sxClose(); if(a.dataset.sxa==='g'){ location.hash==='#shop-glass'?rerender():location.hash='#shop-glass'; } else { S.ohouse='all'; S.ocat='all'; S.ograde='all'; location.hash==='#house-all'?rerender():location.hash='#house-all'; } return; }
