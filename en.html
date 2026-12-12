@@ -1390,7 +1390,7 @@ function totals(){
   T.label=[T.label,og?`${kgTxt(og)} ${LANG==='ar'?'زيوت':'oils'}`:'',bd?`${bd} ${BT.dz(bd)} ${LANG==='ar'?'بخور':'bakhoor'}`:'',bp?`${bp} ${BT.stand}`:'',bpc?`${bpc} ${BT.pcN(bpc)} ${LANG==='ar'?'بخور ومعمول':'bakhoor & mamoul'}`:''].filter(Boolean).join(' + ');
   T.sub+=OL.reduce((a,l)=>a+l.money,0)+BL.reduce((a,l)=>a+l.money,0);
   T.pieces+=BL.reduce((a,l)=>a+l.pcs,0);
-  T.disc=S.ck.promoOk?Math.round(T.sub*RULES.promo/100):0; T.wallet=S.ck.wallet?Math.min(T.bal,T.sub-T.disc):0; T.total=T.sub-T.disc-T.wallet; T.earn=Math.floor(T.total/RULES.per*T.tier.m);
+  T.disc=false?Math.round(T.sub*RULES.promo/100):0; T.wallet=false?Math.min(T.bal,T.sub-T.disc):0; T.total=T.sub-T.disc-T.wallet; T.earn=Math.floor(T.total/RULES.per*T.tier.m);
   return T;
 }
 function oilLine(l){ const o=O.find(x=>'o'+x.id===l.p.id), cur=LANG==='ar'?'ج.م':'EGP';
@@ -1576,7 +1576,7 @@ function vProduct(id){
 }
 const ASIDE=`<div class="aside"><div class="panel"><h3>Why we ask</h3><p>Our prices are wholesale prices, so we keep them for shops, brands and distributors.</p></div><div class="panel"><h3>Instant approval</h3><p>Complete the form and your account opens straight away, with every trade price visible.</p></div><div class="panel"><h3>Questions?</h3><p>WhatsApp us on <b class="sel" style="color:var(--ink)">01147430111</b></p></div></div>`;
 function vRegister(){
-  if(S.status==='approved') return `<div class="wrap page"><div class="two"><div class="panel done"><div class="ic">✓</div><h1>Your account is active</h1><p class="s">Welcome, ${esc(S.trader?.shop||'')}. Trade prices are now visible on every product.</p><div class="sum"><div><span>Your promo code</span><b>${myCode()}</b></div><div><span>Discount</span><b>${RULES.promo}% at checkout</b></div><div><span>Points</span><b>${fmt(S.loyal.points)}</b></div></div><div class="btns" style="justify-content:center"><a class="btn dark" href="#shop">Browse products</a><a class="btn line" href="#account">My account</a></div></div>${ASIDE}</div></div>`;
+  if(S.status==='approved') return `<div class="wrap page"><div class="two"><div class="panel done"><div class="ic">✓</div><h1>Your account is active</h1><p class="s">Welcome, ${esc(S.trader?.shop||'')}. Trade prices are now visible on every product.</p><div class="sum"><div><span>Points</span><b>${fmt(S.loyal.points)}</b></div></div><div class="btns" style="justify-content:center"><a class="btn dark" href="#shop">Browse products</a><a class="btn line" href="#account">My account</a></div></div>${ASIDE}</div></div>`;
   return `<div class="wrap page"><div class="crumb"><a href="#home">Home</a> / Register</div><div class="two"><div class="panel"><h1>Register your shop</h1><p class="s">For perfume shops, brands and distributors. Your account opens instantly.</p>
     <form id="regForm" novalidate><div class="fg">
       <div class="f"><label for="r_name">Full name <i>*</i></label><input id="r_name" autocomplete="name"><span class="err"></span></div>
@@ -1601,7 +1601,7 @@ function totals0(){
   const ct=L.filter(l=>l.unit==='carton').reduce((a,l)=>a+l.q,0), dz=L.filter(l=>l.unit==='dozen').reduce((a,l)=>a+l.q,0);
   const label=[ct?`${ct} ${uName('carton',ct)}`:'',dz?`${dz} dozen`:''].filter(Boolean).join(' + ');
   const pieces=L.reduce((a,l)=>a+l.pcs,0), sub=L.reduce((a,l)=>a+(l.p.price?l.pcs*l.p.price:0),0);
-  const disc=S.ck.promoOk?Math.round(sub*RULES.promo/100):0, bal=S.loyal.points*RULES.val, wallet=S.ck.wallet?Math.min(bal,sub-disc):0, total=sub-disc-wallet;
+  const disc=false?Math.round(sub*RULES.promo/100):0, bal=S.loyal.points*RULES.val, wallet=false?Math.min(bal,sub-disc):0, total=sub-disc-wallet;
   const tier=tierOf(S.loyal.spent), earn=Math.floor(total/RULES.per*tier.m);
   return {L,label,pieces,sub,disc,bal,wallet,total,earn,tier};
 }
@@ -1609,8 +1609,7 @@ function walletCard(){
   const lo=S.loyal, t=tierOf(lo.spent), n=nextTier(lo.spent), pct=n?Math.min(100,Math.round((lo.spent-t.min)/(n.min-t.min)*100)):100, toGift=RULES.gift-(lo.orders.length%RULES.gift);
   return `<div class="wallet"><div style="display:flex;justify-content:space-between;align-items:center"><span class="eyebrow" style="color:var(--gold-2)">${t.n} tier</span><a href="#account" style="font-size:13px;text-decoration:underline">My account</a></div>
   <div class="row"><div><b>${fmt(lo.points)}</b><span>Points</span></div><div><b>${fmt(lo.points*RULES.val)}</b><span>EGP credit</span></div><div><b>${toGift}</b><span>Orders to a free carton</span></div></div>
-  ${n?`<div class="prog"><i style="width:${pct}%"></i></div><p>EGP ${fmt(n.min-lo.spent)} more to reach ${n.n}.</p>`:'<p>You are on our highest tier.</p>'}
-  <p>Your promo code <span class="code">${myCode()}</span> · ${RULES.promo}% off</p></div>`;
+  ${n?`<div class="prog"><i style="width:${pct}%"></i></div><p>EGP ${fmt(n.min-lo.spent)} more to reach ${n.n}.</p>`:'<p>You are on our highest tier.</p>'}</div>`;
 }
 function vOrder(){
   if(S.status!=='approved') return `<div class="wrap page"><div class="two"><div class="panel done"><div class="ic">🔒</div><h1>Ordering is for registered traders</h1><p class="s">Register your shop and your account opens instantly.</p><a class="btn dark" href="#register">Register your shop</a></div>${ASIDE}</div></div>`;
@@ -1632,8 +1631,6 @@ function vOrder(){
     <div class="panel"><h3>2 · Payment</h3><div class="opts">${pays.map(([v,n,d])=>`<label class="opt ${ck.pay===v?'on':''}"><input type="radio" name="pay" value="${v}" ${ck.pay===v?'checked':''}><b>${n}</b><span>${d}</span></label>`).join('')}</div>${payBox(T)}</div>
   </div>
   <div class="aside"><div class="panel"><h3>Summary</h3>
-    <div class="f"><label for="ck_promo">Promo code</label><div class="promo"><input id="ck_promo" value="${esc(ck.promo)}" placeholder="${myCode()}"><button class="btn dark sm" type="button" id="applyPromo">Apply</button></div><span class="${ck.promoOk?'ok':'err'}" id="e_promo">${ck.promoOk?RULES.promo+'% discount applied':''}</span></div>
-    ${T.bal>0?`<label class="ack" style="margin-top:12px"><input type="checkbox" id="ck_wallet" ${ck.wallet?'checked':''}><span>Use my credit: <b>EGP ${fmt(T.bal)}</b></span></label>`:''}
     <div style="margin-top:14px"><div class="tot"><span>Products</span><b>EGP ${fmt(T.sub)}</b></div>${T.disc?`<div class="tot"><span>Promo code</span><b>− EGP ${fmt(T.disc)}</b></div>`:''}${T.wallet?`<div class="tot"><span>Credit</span><b>− EGP ${fmt(T.wallet)}</b></div>`:''}<div class="tot"><span>${ck.method==='pickup'?'Pickup':'Delivery'}</span><span>${ck.method==='pickup'?'Free':'Confirmed with order'}</span></div><div class="tot g"><span>Total</span><span>EGP ${fmt(T.total)}</span></div></div>
     <div class="earn">You will earn <b>${fmt(T.earn)} points</b> on this order.</div>
     <button class="btn dark full" id="confirmOrd" style="margin-top:16px">Confirm order</button><p class="hint" style="margin:10px 0 0">Our team confirms quantities and timing on WhatsApp.</p></div>${walletCard()}</div></div></div>`;
@@ -1644,7 +1641,7 @@ function vAccount(){
   return `<div class="wrap page"><div class="crumb"><a href="#home">Home</a> / My account</div><div class="sec-h"><div><span class="eyebrow">${esc(tr.type||'Trader')}</span><h2>${esc(tr.shop||'My account')}</h2><p>${esc(tr.name||'')} · ${esc(tr.gov||'')} · ${esc(tr.phone||'')}</p></div><button class="btn line sm" data-s="guest">Sign out</button></div>
   <div class="two"><div style="display:grid;gap:20px">
     <div class="panel"><h3>Your orders</h3>${lo.orders.length?`<table class="orders">${lo.orders.slice().reverse().map(o=>`<tr><td><b>${o.no}</b><br><span class="hint">${o.method==='pickup'?'Branch pickup':'Delivery'} · ${o.label}</span>${/^AM-\d/.test(o.no)?`<br><a class="lnk" href="#track?no=${o.no}">${TRK.track} →</a>`:''}</td><td>EGP ${fmt(o.total)}<br><span class="hint">+${fmt(o.earn)} points</span></td></tr>`).join('')}</table>`:'<p class="hint" style="margin:0">No orders yet.</p>'}</div>
-    <div class="panel"><h3>How rewards work</h3><ul class="notes" style="margin:0"><li>${RULES.promo}% off every order with your code ${myCode()}.</li><li>1 point for every EGP ${RULES.per}. Each point is EGP ${RULES.val} of credit.</li><li>A free carton of your choice every ${RULES.gift} confirmed orders.</li><li>Silver from EGP 50,000 (points ×1.5), Gold from EGP 150,000 (points ×2).</li></ul><p class="hint" style="margin:14px 0 0">Example values for this preview. Atyab Makkah sets the final rules.</p></div>
+    <div class="panel"><h3>How rewards work</h3><ul class="notes" style="margin:0"><li>1 point for every EGP ${RULES.per}. Each point is EGP ${RULES.val} of credit.</li><li>A free carton of your choice every ${RULES.gift} confirmed orders.</li><li>Silver from EGP 50,000 (points ×1.5), Gold from EGP 150,000 (points ×2).</li></ul><p class="hint" style="margin:14px 0 0">Example values for this preview. Atyab Makkah sets the final rules.</p></div>
   </div><div class="aside">${walletCard()}</div></div></div>`;
 }
 function vDone(){

@@ -1392,7 +1392,7 @@ function totals(){
   T.label=[T.label,og?`${kgTxt(og)} ${LANG==='ar'?'زيوت':'oils'}`:'',bd?`${bd} ${BT.dz(bd)} ${LANG==='ar'?'بخور':'bakhoor'}`:'',bp?`${bp} ${BT.stand}`:'',bpc?`${bpc} ${BT.pcN(bpc)} ${LANG==='ar'?'بخور ومعمول':'bakhoor & mamoul'}`:''].filter(Boolean).join(' + ');
   T.sub+=OL.reduce((a,l)=>a+l.money,0)+BL.reduce((a,l)=>a+l.money,0);
   T.pieces+=BL.reduce((a,l)=>a+l.pcs,0);
-  T.disc=S.ck.promoOk?Math.round(T.sub*RULES.promo/100):0; T.wallet=S.ck.wallet?Math.min(T.bal,T.sub-T.disc):0; T.total=T.sub-T.disc-T.wallet; T.earn=Math.floor(T.total/RULES.per*T.tier.m);
+  T.disc=false?Math.round(T.sub*RULES.promo/100):0; T.wallet=false?Math.min(T.bal,T.sub-T.disc):0; T.total=T.sub-T.disc-T.wallet; T.earn=Math.floor(T.total/RULES.per*T.tier.m);
   return T;
 }
 function oilLine(l){ const o=O.find(x=>'o'+x.id===l.p.id), cur=LANG==='ar'?'ج.م':'EGP';
@@ -1578,7 +1578,7 @@ function vProduct(id){
 }
 const ASIDE=`<div class="aside"><div class="panel"><h3>ليه بنطلب البيانات دي؟</h3><p>أسعارنا أسعار جملة، فبنخليها للمحلات والبراندات والموزّعين بس.</p></div><div class="panel"><h3>تفعيل على طول</h3><p>كمّل البيانات وحسابك هيتفعّل في نفس اللحظة، وكل الأسعار تظهرلك.</p></div><div class="panel"><h3>عندك سؤال؟</h3><p>كلمنا واتساب على <b class="sel" dir="ltr" style="color:var(--ink)">01147430111</b></p></div></div>`;
 function vRegister(){
-  if(S.status==='approved') return `<div class="wrap page"><div class="two"><div class="panel done"><div class="ic">✓</div><h1>حسابك اتفعّل</h1><p class="s">أهلاً ${esc(S.trader?.shop||'')}. أسعار الجملة ظاهرة ليك في كل المنتجات.</p><div class="sum"><div><span>البرومو كود بتاعك</span><b dir="ltr">${myCode()}</b></div><div><span>الخصم</span><b>${RULES.promo}% على الطلبية</b></div><div><span>النقاط</span><b>${fmt(S.loyal.points)}</b></div></div><div class="btns" style="justify-content:center"><a class="btn dark" href="#shop">تصفّح المنتجات</a><a class="btn line" href="#account">حسابي</a></div></div>${ASIDE}</div></div>`;
+  if(S.status==='approved') return `<div class="wrap page"><div class="two"><div class="panel done"><div class="ic">✓</div><h1>حسابك اتفعّل</h1><p class="s">أهلاً ${esc(S.trader?.shop||'')}. أسعار الجملة ظاهرة ليك في كل المنتجات.</p><div class="sum"><div><span>النقاط</span><b>${fmt(S.loyal.points)}</b></div></div><div class="btns" style="justify-content:center"><a class="btn dark" href="#shop">تصفّح المنتجات</a><a class="btn line" href="#account">حسابي</a></div></div>${ASIDE}</div></div>`;
   return `<div class="wrap page"><div class="crumb"><a href="#home">الرئيسية</a> / التسجيل</div><div class="two"><div class="panel"><h1>سجّل محلك</h1><p class="s">لمحلات العطور والبراندات والموزّعين. حسابك بيتفعّل على طول.</p>
     <form id="regForm" novalidate><div class="fg">
       <div class="f"><label for="r_name">الاسم بالكامل <i>*</i></label><input id="r_name" autocomplete="name"><span class="err"></span></div>
@@ -1603,7 +1603,7 @@ function totals0(){
   const ct=L.filter(l=>l.unit==='carton').reduce((a,l)=>a+l.q,0), dz=L.filter(l=>l.unit==='dozen').reduce((a,l)=>a+l.q,0);
   const label=[ct?`${ct} ${uName('carton',ct)}`:'',dz?`${dz} ${uName('dozen',dz)}`:''].filter(Boolean).join(' + ');
   const pieces=L.reduce((a,l)=>a+l.pcs,0), sub=L.reduce((a,l)=>a+(l.p.price?l.pcs*l.p.price:0),0);
-  const disc=S.ck.promoOk?Math.round(sub*RULES.promo/100):0, bal=S.loyal.points*RULES.val, wallet=S.ck.wallet?Math.min(bal,sub-disc):0, total=sub-disc-wallet;
+  const disc=false?Math.round(sub*RULES.promo/100):0, bal=S.loyal.points*RULES.val, wallet=false?Math.min(bal,sub-disc):0, total=sub-disc-wallet;
   const tier=tierOf(S.loyal.spent), earn=Math.floor(total/RULES.per*tier.m);
   return {L,label,pieces,sub,disc,bal,wallet,total,earn,tier};
 }
@@ -1611,8 +1611,7 @@ function walletCard(){
   const lo=S.loyal, t=tierOf(lo.spent), n=nextTier(lo.spent), pct=n?Math.min(100,Math.round((lo.spent-t.min)/(n.min-t.min)*100)):100, toGift=RULES.gift-(lo.orders.length%RULES.gift);
   return `<div class="wallet"><div style="display:flex;justify-content:space-between;align-items:center"><span class="eyebrow" style="color:var(--gold-2)">مستوى ${t.n}</span><a href="#account" style="font-size:13px;text-decoration:underline">حسابي</a></div>
   <div class="row"><div><b>${fmt(lo.points)}</b><span>نقطة</span></div><div><b>${fmt(lo.points*RULES.val)}</b><span>ج.م رصيد</span></div><div><b>${toGift}</b><span>طلبيات على الكرتونة الهدية</span></div></div>
-  ${n?`<div class="prog"><i style="width:${pct}%"></i></div><p>فاضلك ${fmt(n.min-lo.spent)} ج.م وتبقى ${n.n}.</p>`:'<p>انت في أعلى مستوى.</p>'}
-  <p>البرومو كود بتاعك <span class="code" dir="ltr">${myCode()}</span> · خصم ${RULES.promo}%</p></div>`;
+  ${n?`<div class="prog"><i style="width:${pct}%"></i></div><p>فاضلك ${fmt(n.min-lo.spent)} ج.م وتبقى ${n.n}.</p>`:'<p>انت في أعلى مستوى.</p>'}</div>`;
 }
 function vOrder(){
   if(S.status!=='approved') return `<div class="wrap page"><div class="two"><div class="panel done"><div class="ic">🔒</div><h1>الطلب للتجار المسجّلين</h1><p class="s">سجّل محلك وحسابك هيتفعّل على طول.</p><a class="btn dark" href="#register">سجّل محلك</a></div>${ASIDE}</div></div>`;
@@ -1634,8 +1633,6 @@ function vOrder(){
     <div class="panel"><h3>2 · طريقة الدفع</h3><div class="opts">${pays.map(([v,n,d])=>`<label class="opt ${ck.pay===v?'on':''}"><input type="radio" name="pay" value="${v}" ${ck.pay===v?'checked':''}><b>${n}</b><span>${d}</span></label>`).join('')}</div>${payBox(T)}</div>
   </div>
   <div class="aside"><div class="panel"><h3>الملخص</h3>
-    <div class="f"><label for="ck_promo">البرومو كود</label><div class="promo"><input id="ck_promo" dir="ltr" value="${esc(ck.promo)}" placeholder="${myCode()}"><button class="btn dark sm" type="button" id="applyPromo">تطبيق</button></div><span class="${ck.promoOk?'ok':'err'}" id="e_promo">${ck.promoOk?'اتطبّق خصم '+RULES.promo+'%':''}</span></div>
-    ${T.bal>0?`<label class="ack" style="margin-top:12px"><input type="checkbox" id="ck_wallet" ${ck.wallet?'checked':''}><span>استخدم رصيدي: <b>${fmt(T.bal)} ج.م</b></span></label>`:''}
     <div style="margin-top:14px"><div class="tot"><span>المنتجات</span><b>${fmt(T.sub)} ج.م</b></div>${T.disc?`<div class="tot"><span>البرومو كود</span><b>− ${fmt(T.disc)} ج.م</b></div>`:''}${T.wallet?`<div class="tot"><span>من رصيدك</span><b>− ${fmt(T.wallet)} ج.م</b></div>`:''}<div class="tot"><span>${ck.method==='pickup'?'الاستلام':'التوصيل'}</span><span>${ck.method==='pickup'?'مجاناً':'بيتأكد مع الطلبية'}</span></div><div class="tot g"><span>الإجمالي</span><span>${fmt(T.total)} ج.م</span></div></div>
     <div class="earn">هتكسب <b>${fmt(T.earn)} نقطة</b> من الطلبية دي.</div>
     <button class="btn dark full" id="confirmOrd" style="margin-top:16px">تأكيد الطلبية</button><p class="hint" style="margin:10px 0 0">فريقنا بيأكّد الكميات والميعاد على الواتساب.</p></div>${walletCard()}</div></div></div>`;
@@ -1646,7 +1643,7 @@ function vAccount(){
   return `<div class="wrap page"><div class="crumb"><a href="#home">الرئيسية</a> / حسابي</div><div class="sec-h"><div><span class="eyebrow">${esc(tr.type||'تاجر')}</span><h2>${esc(tr.shop||'حسابي')}</h2><p>${esc(tr.name||'')} · ${esc(tr.gov||'')} · ${esc(tr.phone||'')}</p></div><button class="btn line sm" data-s="guest">خروج</button></div>
   <div class="two"><div style="display:grid;gap:20px">
     <div class="panel"><h3>طلبياتك</h3>${lo.orders.length?`<table class="orders">${lo.orders.slice().reverse().map(o=>`<tr><td><b>${o.no}</b><br><span class="hint">${o.method==='pickup'?'استلام من الفرع':'توصيل'} · ${o.label}</span>${/^AM-\d/.test(o.no)?`<br><a class="lnk" href="#track?no=${o.no}">${TRK.track} ←</a>`:''}</td><td>${fmt(o.total)} ج.م<br><span class="hint">+${fmt(o.earn)} نقطة</span></td></tr>`).join('')}</table>`:'<p class="hint" style="margin:0">لسه مفيش طلبيات.</p>'}</div>
-    <div class="panel"><h3>المكافآت بتشتغل إزاي</h3><ul class="notes" style="margin:0"><li>خصم ${RULES.promo}% على كل طلبية بالكود <span dir="ltr">${myCode()}</span>.</li><li>نقطة على كل ${RULES.per} ج.م، وكل نقطة بـ ${RULES.val} ج.م رصيد.</li><li>كرتونة هدية من اختيارك كل ${RULES.gift} طلبيات مؤكدة.</li><li>فضي من 50,000 ج.م (نقاط ×1.5)، ودهبي من 150,000 ج.م (نقاط ×2).</li></ul><p class="hint" style="margin:14px 0 0">الأرقام دي مثال للعرض، وأطياب مكة بتحدد القيم النهائية.</p></div>
+    <div class="panel"><h3>المكافآت بتشتغل إزاي</h3><ul class="notes" style="margin:0"><li>نقطة على كل ${RULES.per} ج.م، وكل نقطة بـ ${RULES.val} ج.م رصيد.</li><li>كرتونة هدية من اختيارك كل ${RULES.gift} طلبيات مؤكدة.</li><li>فضي من 50,000 ج.م (نقاط ×1.5)، ودهبي من 150,000 ج.م (نقاط ×2).</li></ul><p class="hint" style="margin:14px 0 0">الأرقام دي مثال للعرض، وأطياب مكة بتحدد القيم النهائية.</p></div>
   </div><div class="aside">${walletCard()}</div></div></div>`;
 }
 function vDone(){
